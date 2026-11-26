@@ -1,0 +1,31 @@
+@base = http://localhost:5000
+
+### Crear empleado
+POST {{base}}/api/empleados
+Content-Type: application/json
+
+{ "legajo": "1001", "nombre": "Ana Pérez", "sector": "Soldadura" }
+
+### Listar empleados activos
+GET {{base}}/api/empleados
+
+### Fichar entrada
+POST {{base}}/api/empleados/1/fichajes
+Content-Type: application/json
+
+{ "tipo": "Entrada" }
+
+### Fichar salida (esperá 1 minuto o bajá MinutosEntreFichajes a 0)
+POST {{base}}/api/empleados/1/fichajes
+Content-Type: application/json
+
+{ "tipo": "Salida" }
+
+### Ver fichajes de un rango
+GET {{base}}/api/empleados/1/fichajes?desde=2026-11-01&hasta=2026-11-30
+
+### Validación: debe devolver 400
+POST {{base}}/api/empleados
+Content-Type: application/json
+
+{ "legajo": "", "nombre": "A" }
