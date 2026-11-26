@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fichaje · Panel</title>
+  <style>
+    :root {
+      --violeta: #6d28d9;
+      --violeta-oscuro: #4c1d95;
+      --violeta-claro: #ede9fe;
+      --lila: #a78bfa;
+      --texto: #1f1534;
+      --gris: #6b6480;
+      --fondo: #f7f5fc;
+      --verde: #15803d;
+      --rojo: #b91c1c;
+      --radio: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--fondo);
+      color: var(--texto);
+    }
+    header {
+      background: linear-gradient(135deg, var(--violeta-oscuro), var(--violeta));
+      color: #fff;
+      padding: 28px 20px 36px;
+    }
+    header h1 { margin: 0 0 4px; font-size: 1.6rem; }
+    header p { margin: 0; opacity: .85; }
+    main {
+      max-width: 1000px;
+      margin: -20px auto 40px;
+      padding: 0 16px;
+      display: grid;
+      gap: 16px;
+      grid-template-columns: 1fr;
+    }
+    @media (min-width: 820px) { main { grid-template-columns: 1fr 1.2fr; } }
+    .card {
+      background: #fff;
+      border-radius: var(--radio);
+      padding: 18px;
+      box-shadow: 0 4px 18px rgba(76, 29, 149, .08);
+    }
+    .card h2 { margin: 0 0 12px; font-size: 1.05rem; color: var(--violeta-oscuro); }
+    form { display: grid; gap: 8px; }
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d8d2ea;
+      border-radius: 10px;
+      font: inherit;
+    }
+    input:focus { outline: 2px solid var(--lila); border-color: transparent; }
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--violeta);
+      color: #fff;
+    }
+    button:hover { background: var(--violeta-oscuro); }
+    button.secundario { background: var(--violeta-claro); color: var(--violeta-oscuro); }
+    button:disabled { background: #ece9f3; color: #a59fb8; cursor: not-allowed; }
+    ul { list-style: none; margin: 0; padding: 0; }
+    .empleado {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .empleado:hover { background: var(--violeta-claro); }
+    .empleado.activo { background: var(--violeta-claro); outline: 2px solid var(--lila); }
+    .legajo { color: var(--gris); font-size: .85rem; }
+    .acciones { display: flex; gap: 8px; margin: 12px 0 16px; flex-wrap: wrap; }
+    .acciones button { flex: 1; }
+    .estado {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: .8rem;
+      font-weight: 600;
+      background: #f1f0f5;
+      color: var(--gris);
+    }
+    .estado.dentro { background: #dcfce7; color: var(--verde); }
+    table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #eee; }
+    th { color: var(--gris); font-weight: 600; }
+    .tipo-Entrada { color: var(--verde); font-weight: 600; }
+    .tipo-Salida { color: var(--violeta); font-weight: 600; }
+    .vacio { color: var(--gris); font-style: italic; }
+    #mensaje {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%);
+      max-width: 90vw;
+      padding: 12px 16px;
+      border-radius: 10px;
+      color: #fff;
+      font-weight: 500;
+      display: none;
+      box-shadow: 0 6px 20px rgba(0,0,0,.18);
+    }
+    #mensaje.ok { background: var(--verde); display: block; }
+    #mensaje.error { background: var(--rojo); display: block; }
+    footer { text-align: center; color: var(--gris); font-size: .85rem; padding-bottom: 24px; }
+    footer a { color: var(--violeta); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Fichaje de personal</h1>
+    <p>Panel de prueba de la API · ASP.NET Core 8</p>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>Nuevo empleado</h2>
+      <form id="form-empleado">
+        <input id="legajo" placeholder="Legajo (ej. 1001)" maxlength="10" required>
+        <input id="nombre" placeholder="Nombre y apellido" maxlength="100" required>
+        <input id="sector" placeholder="Sector (opcional)" maxlength="50">
+        <button type="submit">Agregar</button>
+      </form>
+
+      <h2 style="margin-top:20px">Empleados</h2>
+      <ul id="lista-empleados"><li class="vacio">Cargando…</li></ul>
+    </section>
+
+    <section class="card">
+      <h2 id="titulo-detalle">Elegí un empleado</h2>
+      <div id="detalle" hidden>
+        <span id="estado" class="estado">—</span>
+        <div class="acciones">
+          <button id="btn-entrada">Fichar entrada</button>
+          <button id="btn-salida" class="secundario">Fichar salida</button>
+        </div>
+        <table>
+          <thead><tr><th>Tipo</th><th>Fecha</th><th>Hora</th></tr></thead>
+          <tbody id="tabla-fichajes"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Hecho por Valeria Garcia · <a href="/swagger">Ver la API en Swagger</a>
+  </footer>
+
+  <div id="mensaje" role="status"></div>
+
+  <script>
+    const API = '/api/empleados';
+    let seleccionado = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    function mostrarMensaje(texto, tipo = 'ok') {
+      const m = $('mensaje');
+      m.textContent = texto;
+      m.className = tipo;
+      clearTimeout(mostrarMensaje.t);
+      mostrarMensaje.t = setTimeout(() => (m.className = ''), 3500);
+    }
+
+    // Hace el pedido y, si falla, devuelve el detalle del ProblemDetails / ValidationProblem
+    async function pedir(url, opciones = {}) {
+      const resp = await fetch(url, {
+        headers: { 'Content-Type': 'application/json' },
+        ...opciones
+      });
+      if (resp.status === 204) return null;
+      const datos = await resp.json().catch(() => null);
+      if (!resp.ok) {
+        let detalle = datos?.detail || datos?.title || `Error ${resp.status}`;
+        if (datos?.errors) detalle = Object.values(datos.errors).flat().join(' ');
+        throw new Error(detalle);
+      }
+      return datos;
+    }
+
+    // La API guarda las horas en UTC
+    function aFecha(valor) {
+      return new Date(/Z|[+-]\d\d:\d\d$/.test(valor) ? valor : valor + 'Z');
+    }
+
+    async function cargarEmpleados() {
+      const lista = $('lista-empleados');
+      try {
+        const empleados = await pedir(API);
+        lista.replaceChildren();
+        if (empleados.length === 0) {
+          const li = document.createElement('li');
+          li.className = 'vacio';
+          li.textContent = 'Todavía no hay empleados.';
+          lista.append(li);
+          return;
+        }
+        for (const e of empleados) {
+          const li = document.createElement('li');
+          li.className = 'empleado' + (seleccionado?.id === e.id ? ' activo' : '');
+          const nombre = document.createElement('span');
+          nombre.textContent = e.nombre;
+          const info = document.createElement('span');
+          info.className = 'legajo';
+          info.textContent = `#${e.legajo}${e.sector ? ' · ' + e.sector : ''}`;
+          li.append(nombre, info);
+          li.onclick = () => seleccionar(e);
+          lista.append(li);
+        }
+      } catch (err) {
+        lista.innerHTML = '';
+        mostrarMensaje('No se pudo cargar la lista: ' + err.message, 'error');
+      }
+    }
+
+    async function seleccionar(empleado) {
+      seleccionado = empleado;
+      $('titulo-detalle').textContent = `${empleado.nombre} · legajo ${empleado.legajo}`;
+      $('detalle').hidden = false;
+      document.querySelectorAll('.empleado').forEach(li =>
+        li.classList.toggle('activo', li.firstChild.textContent === empleado.nombre));
+      await cargarFichajes();
+    }
+
+    async function cargarFichajes() {
+      const cuerpo = $('tabla-fichajes');
+      const fichajes = await pedir(`${API}/${seleccionado.id}/fichajes`);
+      const ultimo = fichajes.at(-1);
+      const dentro = ultimo?.tipo === 'Entrada';
+
+      $('estado').textContent = dentro ? 'Trabajando' : 'Fuera';
+      $('estado').className = 'estado' + (dentro ? ' dentro' : '');
+      $('btn-entrada').disabled = dentro;
+      $('btn-salida').disabled = !dentro;
+
+      cuerpo.replaceChildren();
+      if (fichajes.length === 0) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = '<td colspan="3" class="vacio">Sin fichajes todavía.</td>';
+        cuerpo.append(tr);
+        return;
+      }
+      for (const f of fichajes.slice(-10).reverse()) {
+        const fecha = aFecha(f.fechaHora);
+        const tr = document.createElement('tr');
+        for (const [texto, clase] of [
+          [f.tipo, 'tipo-' + f.tipo],
+          [fecha.toLocaleDateString('es-AR'), ''],
+          [fecha.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }), '']
+        ]) {
+          const td = document.createElement('td');
+          td.textContent = texto;
+          if (clase) td.className = clase;
+          tr.append(td);
+        }
+        cuerpo.append(tr);
+      }
+    }
+
+    async function fichar(tipo) {
+      if (!seleccionado) return;
+      try {
+        await pedir(`${API}/${seleccionado.id}/fichajes`, {
+          method: 'POST',
+          body: JSON.stringify({ tipo })
+        });
+        mostrarMensaje(`${tipo} registrada para ${seleccionado.nombre}.`);
+        await cargarFichajes();
+      } catch (err) {
+        mostrarMensaje(err.message, 'error');
+      }
+    }
+
+    $('btn-entrada').onclick = () => fichar('Entrada');
+    $('btn-salida').onclick = () => fichar('Salida');
+
+    $('form-empleado').onsubmit = async (ev) => {
+      ev.preventDefault();
+      const sector = $('sector').value.trim();
+      try {
+        const nuevo = await pedir(API, {
+          method: 'POST',
+          body: JSON.stringify({
+            legajo: $('legajo').value.trim(),
+            nombre: $('nombre').value.trim(),
+            sector: sector || null
+          })
+        });
+        ev.target.reset();
+        mostrarMensaje(`${nuevo.nombre} agregado/a.`);
+        await cargarEmpleados();
+        await seleccionar(nuevo);
+      } catch (err) {
+        mostrarMensaje(err.message, 'error');
+      }
+    };
+
+    cargarEmpleados();
+  </script>
+</body>
+</html>

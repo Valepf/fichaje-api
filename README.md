@@ -4,7 +4,9 @@
 
 API REST para registrar entradas y salidas de personal, inspirada en un sistema real de fichaje que desarrollé para un taller naval.
 
-Es un proyecto de práctica backend con **ASP.NET Core 8, C# 12, Entity Framework Core, SQLite y xUnit**.
+Es un proyecto de práctica backend con **ASP.NET Core 8, C# 12, Entity Framework Core, SQLite y xUnit**, con un panel web simple para probarla.
+
+![Panel de fichaje](docs/panel.png)
 
 ## Qué muestra
 
@@ -20,6 +22,8 @@ Es un proyecto de práctica backend con **ASP.NET Core 8, C# 12, Entity Framewor
 | Records, propiedades `init`, primary constructors, collection expressions | todo el proyecto |
 | Minimal API (`/health`) | `Program.cs` |
 | Pruebas unitarias con base en memoria y reloj falso (`TimeProvider`) | `tests/` |
+| Panel web en HTML, CSS y JavaScript que consume la API con `fetch` | `wwwroot/index.html` |
+| CI con GitHub Actions: compila y corre los tests en cada push | `.github/workflows/` |
 
 ## Reglas de negocio
 
@@ -42,7 +46,10 @@ dotnet test                       # corre las pruebas
 dotnet run --project src/FichajeApi
 ```
 
-Swagger queda en `http://localhost:<puerto>/swagger` (el puerto aparece en la consola).
+- Panel: `http://localhost:5000`
+- Swagger: `http://localhost:5000/swagger`
+
+> Entre dos fichajes del mismo empleado tiene que pasar al menos 1 minuto (`MinutosEntreFichajes` en `appsettings.json`). Para probar rápido, ponelo en `0`.
 En `src/FichajeApi/FichajeApi.http` hay pedidos de ejemplo para probar desde VS Code o Visual Studio.
 
 ## Endpoints
